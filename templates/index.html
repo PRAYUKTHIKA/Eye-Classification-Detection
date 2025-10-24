@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eye Disease Classification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Eye Disease Classification</h1>
+            <nav>
+                <ul>
+                    <li><a href="/" class="active">Home</a></li>
+                    <li><a href="/about">About</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <section class="upload-section">
+                <h2>Upload Retinal Image</h2>
+                <p>Upload a retinal image to detect eye diseases</p>
+                
+                <form action="/" method="post" enctype="multipart/form-data" class="upload-form">
+                    <div class="file-input-container">
+                        <input type="file" name="file" id="file" accept=".jpg, .jpeg, .png" required>
+                        <label for="file">Choose a file</label>
+                    </div>
+                    <button type="submit" class="submit-btn">Analyze Image</button>
+                </form>
+            </section>
+
+            {% if filename %}
+            <section class="result-section">
+                <div class="result-container">
+                    <div class="image-container">
+                        <h3>Uploaded Image</h3>
+                        <img src="{{ url_for('static', filename='uploads/' + filename) }}" alt="Uploaded eye image">
+                    </div>
+                    
+                    <div class="prediction-container">
+                        <h3>Diagnosis Results</h3>
+                        {% if prediction == "Error" %}
+                            <p class="error">Error processing the image. Please try again.</p>
+                        {% else %}
+                            <div class="prediction">
+                                <h4>Diagnosis: <span class="highlight">{{ prediction|capitalize }}</span></h4>
+                                <p>Confidence: <span class="confidence">{{ confidence|round(2) }}%</span></p>
+                            </div>
+                            
+                            <div class="all-probabilities">
+                                <h4>Detailed Analysis:</h4>
+                                <div class="probability-bars">
+                                    {% for class_name, prob in class_probs.items() %}
+                                    <div class="prob-item">
+                                        <div class="prob-label">{{ class_name|capitalize }}</div>
+                                        <div class="prob-bar-container">
+                                            <div class="prob-bar" style="width: {{ prob }}%"></div>
+                                            <span class="prob-value">{{ prob|round(2) }}%</span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+        </main>
+
+        <footer>
+            <p>&copy; 2023 Eye Disease Classification System</p>
+        </footer>
+    </div>
+</body>
+</html>
